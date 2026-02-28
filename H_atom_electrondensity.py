@@ -61,18 +61,20 @@ def build_V_hydrogen(Ngrid, xs, ys, zs, v0=100000, e=1.0, epsilon=1/(4*np.pi)):
     V_3d = sparse.diags(diag_elems, format="csr")
     return V_3d
 
-def extract_X_evec(evec, Ngrid=40):
+def extract_X_evec(evec,x,y,z, Ngrid=40):
     
     assert len(evec) == Ngrid**3
-    wavefunc_x = np.zeros(Ngrid)
     electron_density_x = np.zeros(Ngrid)
+    wavefunc_x = np.zeros(Ngrid)
     
-    for xi in range(Ngrid):
-        yj = int((Ngrid/2)-1)
-        zk = int((Ngrid/2)-1)
-        wavefunc_x[xi] = evec[zk + yj * Ngrid + xi * Ngrid**2]
-        electron_density_x[xi] = (wavefunc_x[xi])**2
+    for i in range(Ngrid):
+        for j in range(Ngrid):
+            for k in range(Ngrid):
+                if 0 < y[j] < 0.4 and 0 < z[k] < 0.4:
+                    wavefunc_x[i] = evec[k + j*Ngrid + i*Ngrid**2]
+                    electron_density_x[i] = (wavefunc_x[i])**2
         
+    
     return wavefunc_x, electron_density_x
 
 def analy_func(xs, dx, a=1.0):
@@ -100,7 +102,7 @@ if __name__ == "__main__":
         evals_Hartree, evecs = sparse.linalg.eigsh(H, k=5, which="SA")
         evals_ev = evals_Hartree*27.2114
         evals_J  = evals_Hartree*4.3597e-18
-        wavefunc_x, electron_density_x = extract_X_evec(evecs[:,0], n)
+        wavefunc_x, electron_density_x = extract_X_evec(evecs[:,0],x,y,z, n)
         print(f"N={n}, evals_Hartree={evals_Hartree}; evals_ev={evals_ev}; evals_J={evals_J}")
         
         plt.figure()
