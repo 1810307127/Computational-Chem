@@ -188,9 +188,10 @@ def build_h2_basis_sto3g(R_bond):
     # represents all the relevant parameters for a single primitive Gaussian basis function.
 
     # STO-3G parameters for Hydrogen atom
-    zeta = 1.24
-    exponents = np.array([3.42525091, 0.62391373, 0.16885540]) * (zeta**2)
+
+    exponents = np.array([3.42525091, 0.62391373, 0.16885540])
     norms = (2 * exponents / np.pi)**0.75
+    print(f"norms={norms}")
 
     # xyz coordinates for nucleus A and nucleus B
     R_A = np.array([-R_bond/2, 0, 0])
@@ -341,6 +342,7 @@ def run_hartree_fock(basis, nuclei, n_elec, max_iter=50, tol=1e-6):
         # C. check for convergence
         if abs(E_elec - E_old) < tol:
             print("SCF Converged!")
+            print(f"E= {E}, c = {C}")
             break
         E_old = E_elec
 
